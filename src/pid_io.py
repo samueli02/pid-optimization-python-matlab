@@ -64,10 +64,10 @@ def _pid_terms(response, config):
 
 def export_result(input_config, optimization, directory, show=True):
     """최적화 결과와 4개 PNG를 저장한다. show=False이면 창 없이 실행한다."""
-    import matplotlib
-    if not show:
-        matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    # GUI 안에서 저장할 때도 실행 중인 Tk 그래프의 backend를 바꾸지 않는다.
+    plt = None
+    if show:
+        import matplotlib.pyplot as plt
 
     config = validate_config(input_config)
     best = validate_config(optimization["config"])
@@ -104,23 +104,48 @@ def export_result(input_config, optimization, directory, show=True):
     for name, (key, fields) in schemas.items():
         _write_rows(directory / name, fields, optimization[key])
 
-    styles = {"font.size": 11, "axes.titlesize": 13, "axes.spines.top": False,
-              "axes.spines.right": False, "figure.facecolor": "white", "axes.grid": True,
-              "grid.alpha": 0.22, "lines.linewidth": 1.8, "savefig.dpi": 170}
-    figures = []
-    with plt.rc_context(styles):
-        figures.append(("01_response.png", _response_figure(plt, before, after, best)))
-        figures.append(("02_calculus.png", _calculus_figure(plt, before, after, best)))
-        figures.append(("03_ml_validation.png", _validation_figure(plt, actual, predicted, validation, objective)))
-        figures.append(("04_optimization.png", _optimization_figure(plt, optimization, objective)))
+    figures = build_figures(optimization, pyplot=plt)
+    try:
         for name, fig in figures:
-            fig.savefig(directory / name)
+            fig.savefig(directory / name, dpi=170)
         if show:
             plt.show()
-    for _, fig in figures:
-        plt.close(fig)
+    finally:
+        for _, fig in figures:
+            if plt is not None:
+                plt.close(fig)
+            else:
+                fig.clear()
     files = [*json_outputs, "response_initial.csv", "response_optimized.csv", *schemas, *(name for name, _ in figures)]
     return {"directory": str(directory), "files": sorted(files), "metrics": summary}
+
+
+class _FigureFactory:
+    """별도 창을 만들지 않고 GUI 삽입·파일 저장용 Figure를 생성한다."""
+    @staticmethod
+    def subplots(nrows=1, ncols=1, *, figsize=None, sharex=False, layout=None):
+        from matplotlib.figure import Figure
+        fig = Figure(figsize=figsize, layout=layout)
+        return fig, fig.subplots(nrows, ncols, sharex=sharex)
+
+
+def build_figures(optimization, pyplot=None):
+    """CLI, 데스크톱 화면, PNG 저장에서 같은 네 그래프를 사용한다."""
+    import matplotlib
+    factory = pyplot if pyplot is not None else _FigureFactory
+    config = optimization["config"]
+    actual, predicted, validation = _validation(
+        optimization["surrogate_predictions"], optimization["ml_report"])
+    styles = {"font.size": 10, "axes.titlesize": 12, "axes.spines.top": False,
+              "axes.spines.right": False, "figure.facecolor": "white", "axes.grid": True,
+              "grid.alpha": 0.22, "lines.linewidth": 1.8}
+    with matplotlib.rc_context(styles):
+        return [
+            ("01_response.png", _response_figure(factory, optimization["before"], optimization["after"], config)),
+            ("02_calculus.png", _calculus_figure(factory, optimization["before"], optimization["after"], config)),
+            ("03_ml_validation.png", _validation_figure(factory, actual, predicted, validation, config["objective"])),
+            ("04_optimization.png", _optimization_figure(factory, optimization, config["objective"])),
+        ]
 
 
 def _response_figure(plt, before, after, config):

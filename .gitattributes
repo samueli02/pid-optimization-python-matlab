@@ -1,1 +1,2 @@
 /실행.cmd -text whitespace=cr-at-eol
+/build_windows.cmd -text whitespace=cr-at-eol

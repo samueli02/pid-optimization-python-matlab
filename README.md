@@ -1,6 +1,6 @@
 # 미분·적분과 머신러닝을 이용한 PID 최적화
 
-입력한 전달함수로 제어 시스템을 시뮬레이션하고, 가우시안 프로세스(GP)가 추천한 PID를 실제 시뮬레이션으로 평가한다. Python 실행 한 번으로 최적화 전후 응답, 미적분 계산, 머신러닝 검증 R², 탐색 과정을 확인한다.
+화면에서 전달함수를 입력하고 버튼을 눌러 PID를 최적화하는 Python 데스크톱 프로그램이다. 가우시안 프로세스(GP)가 추천한 PID를 실제 시뮬레이션으로 평가하고, 프로그램 안에서 최적화 전후 응답, 미적분 계산, 머신러닝 검증 R², 탐색 과정을 확인한다.
 
 GitHub 프로젝트 주소는 다음과 같다. [프로젝트 저장소](https://github.com/samueli02/pid-optimization-python-matlab)
 
@@ -8,26 +8,32 @@ GitHub 프로젝트 주소는 다음과 같다. [프로젝트 저장소](https:/
 
 **실행 방법**
 
-Python 3.12를 권장한다. Windows에서는 `실행.cmd`를 더블클릭한다. 프로젝트 안에 `.venv`를 만들고 `requirements.txt`의 패키지를 설치한 뒤 계산한다. 첫 설치에는 인터넷 연결이 필요하다. 열린 그래프 창을 모두 닫으면 실행이 끝난다. 실행 파일은 Python 3.12 또는 3.13 환경을 사용한다.
+Windows 실행 파일 묶음은 전체 압축을 푼 뒤 `PID_Lab.exe`를 더블클릭한다. 필요한 Python 런타임과 계산 패키지가 실행 파일에 포함되어 있다.
 
-ZIP은 먼저 전체 압축을 풀고 실행한다. `src` 안의 Python 파일 네 개를 함께 둔다. Windows의 Python 3.12 새 가상환경에서 패키지 설치, 한글·공백 경로, 다른 작업 폴더에서의 실행, 그래프 창 네 개 표시를 확인했다. 계산·학습 검증 테스트 9개도 통과했다. Linux 명령은 같은 소스의 실행 방법이며 Linux에서의 실행은 별도로 확인해야 한다.
+GitHub에서 `Code → Download ZIP`으로 받아 전체 압축을 풀거나, 저장소의 `PID_Lab.exe`를 다운로드해 실행할 수 있다. 실행 파일은 Windows 64비트용이다.
+
+소스코드로 실행할 때는 Python 3.12를 설치하고 `실행.cmd`를 더블클릭한다. 실행 파일이 있으면 그 파일을 열고, 소스만 있으면 프로젝트 안에 `.venv`를 만들어 패키지를 설치한 뒤 프로그램 창을 연다. 소스의 첫 설치에는 인터넷 연결이 필요하다. 실행 스크립트는 Python 3.12 또는 3.13을 사용한다.
+
+프로그램 왼쪽에서 분자·분모·시간지연을 입력하고 `머신러닝 PID 최적화`를 누른다. 결과가 나오면 오른쪽 탭에서 응답·미적분·R²·탐색 그래프를 확인한다. `결과 저장` 버튼으로 PNG·CSV·JSON을 저장할 폴더를 선택한다. `src`의 Python 파일은 함께 둔다.
 
 직접 실행할 때는 프로젝트 폴더에서 다음 명령을 사용한다. Windows와 Linux 모두 해당 Python 환경에서 실행할 수 있다.
 
 ```bash
 python -m pip install -r requirements.txt
-python src/run_pid.py
+python src/pid_gui.py
 ```
 
-그래프 창 없이 PNG·CSV·JSON만 저장하려면 다음과 같이 실행한다.
+명령행에서 바로 계산하여 PNG·CSV·JSON을 저장하려면 다음과 같이 실행한다.
 
 ```bash
 python src/run_pid.py --no-show
 ```
 
+Windows 실행 파일을 다시 만들려면 터미널에서 `실행.cmd --help`로 Python 실행 환경을 준비한 후 `build_windows.cmd`를 실행한다. PyInstaller 6.22.3으로 소스와 필요한 런타임을 묶는다. Windows 실행 파일은 Windows에서 빌드한다. [PyInstaller 빌드 문서](https://pyinstaller.org/en/stable/usage.html)
+
 **전달함수와 실험 조건 변경**
 
-`src/run_pid.py` 맨 위의 세 변수를 수정하고 저장한다. 계수는 s의 높은 차수부터 적고, 빠진 차수는 0으로 채운다. 예를 들어 s²+2는 `[1, 0, 2]`이다.
+프로그램의 분자·분모·시간지연 입력란에 값을 넣는다. 분자와 분모의 계수는 쉼표 또는 공백으로 구분하며 s의 높은 차수부터 적는다. 빠진 차수는 0으로 채운다. 예를 들어 s²+2는 `1, 0, 2`이다. 소스 실행의 초기 기본값과 명령행 입력은 `src/run_pid.py` 맨 위의 세 변수를 수정해 설정할 수 있다. 소스 변경을 EXE에 반영하려면 다시 빌드한다. 화면에서 입력값만 바꾸는 경우에는 빌드가 필요 없다.
 
 ```python
 NUM = [-40, 100]
@@ -44,7 +50,7 @@ G(s)=\frac{100(1-0.4s)e^{-0.3s}}{(5s+1)(0.8s+1)(0.1s+1)(0.02s+1)(s^2+0.12s+4)(s^
 
 `INITIAL_PID`는 비교할 초기 PID, `SIMULATION`은 샘플 간격·실험 시간·목표값이다. `OBJECTIVE`는 `ITAE` 또는 `ISE`, `BOUNDS`는 세 PID의 탐색 범위, `BUDGET`은 검증을 포함한 총 평가 횟수, `SEED`는 난수 시드다.
 
-`data/example_8th_order.json`과 `data/example_5th_order.json`은 모델·실험 조건 입력 예시다. JSON을 지정하면 해당 파일의 조건을 사용한다. 이번 실행에 적용한 설정은 `results/input_config.json`으로 저장한다.
+`data/example_8th_order.json`과 `data/example_5th_order.json`은 모델·실험 조건 입력 예시다. 명령행에서 JSON을 지정하면 해당 파일의 조건을 사용한다. 이번 실행에 적용한 설정은 GUI에서 선택한 저장 폴더의 `input_config.json`에 저장하며, 명령행의 기본 저장 위치는 `results/input_config.json`이다.
 
 ```bash
 python src/run_pid.py --config data/example_5th_order.json --objective ISE --no-show
@@ -79,6 +85,7 @@ R²의 해석 범위는 최선 PID 주변의 검증 표본이다. 제어 성능�
 
 | 파일 | 역할 |
 |---|---|
+| `src/pid_gui.py` | 입력창·버튼·그래프 탭·진행 상태를 제공하는 데스크톱 화면 |
 | `src/run_pid.py` | 전달함수·조건 입력과 전체 실행 |
 | `src/pid_core.py` | PID의 차분·적분, 플랜트 응답, 적분 비용, 안정성 계산 |
 | `src/pid_ml.py` | 데이터 생성, GP 학습, 기대개선 탐색, 홀드아웃 검증 |
