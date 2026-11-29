@@ -1,0 +1,97 @@
+{
+  "objective": "ITAE",
+  "initial_pid": {
+    "kp": 0.1,
+    "ki": 0.05,
+    "kd": 0.02,
+    "tf": 0.05
+  },
+  "optimized_pid": {
+    "kp": 1.9658800250841804,
+    "ki": 0.36973211963586006,
+    "kd": 0.11334014620525491,
+    "tf": 0.05
+  },
+  "before": {
+    "itae": 192.9441004640885,
+    "ise": 12.087365473164828,
+    "overshoot_pct": 0.0,
+    "settling_time": null,
+    "steady_error": 0.2000693925615148,
+    "final_error": 0.2000693925615148,
+    "final_output": 0.7999306074384852,
+    "cost": 192.9441004640885,
+    "raw_cost": 192.9441004640885,
+    "objective": "ITAE",
+    "stable": true,
+    "spectral_radius": 0.9993391214866053,
+    "stability_method": "spectral radius of the implemented discrete augmented closed loop",
+    "stability_margin": 1e-09,
+    "simulation_valid": true,
+    "effective_delay": 0.3,
+    "requested_delay": 0.3,
+    "delay_samples": 30,
+    "effective_horizon": 30.0,
+    "settling_band_pct": 2.0,
+    "settling_definition": "last exit from the 2% band within the simulated horizon",
+    "steady_error_definition": "absolute final-sample error, not an infinite-time guarantee",
+    "peak_control": 0.8876851516828906,
+    "control_energy": 12.465556619170926
+  },
+  "after": {
+    "itae": 7.474164792565839,
+    "ise": 2.65547790577877,
+    "overshoot_pct": 11.730365851631497,
+    "settling_time": 12.71,
+    "steady_error": 5.933291708060118e-05,
+    "final_error": 5.933291708060118e-05,
+    "final_output": 0.9999406670829194,
+    "cost": 7.474164792565839,
+    "raw_cost": 7.474164792565839,
+    "objective": "ITAE",
+    "stable": true,
+    "spectral_radius": 0.9985815663631041,
+    "stability_method": "spectral radius of the implemented discrete augmented closed loop",
+    "stability_margin": 1e-09,
+    "simulation_valid": true,
+    "effective_delay": 0.3,
+    "requested_delay": 0.3,
+    "delay_samples": 30,
+    "effective_horizon": 30.0,
+    "settling_band_pct": 2.0,
+    "settling_definition": "last exit from the 2% band within the simulated horizon",
+    "steady_error_definition": "absolute final-sample error, not an infinite-time guarantee",
+    "peak_control": 2.653317011135186,
+    "control_energy": 43.56454555062841
+  },
+  "ml_validation": {
+    "n_total": 24,
+    "n_stable": 24,
+    "n_scored": 24,
+    "mae_log_cost": 0.047076565540819515,
+    "rmse_log_cost": 0.06865468095551133,
+    "r2_log_cost": 0.9099203436367103,
+    "held_out": true,
+    "used_for_training": false,
+    "used_for_acquisition": false,
+    "used_for_final_selection": false,
+    "performance_sufficient": true,
+    "note": "최종 GP를 동결한 뒤 최선 이득 주변에서 새로 생성한 국소 홀드아웃. 오차 단위는 log(1+목적함수)입니다."
+  },
+  "seed": 42,
+  "evaluations": 180,
+  "bounds": [
+    [
+      0.0,
+      10.0
+    ],
+    [
+      0.0,
+      5.0
+    ],
+    [
+      0.0,
+      5.0
+    ]
+  ]
+}

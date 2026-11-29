@@ -10,7 +10,7 @@ optimize는 pid_ml의 GP 학습과 기대개선으로 세 이득을 탐색한다
 플랜트는 ZOH로 이산화하고, 각 샘플 사이에는 입력을 일정하게 유지한다.
 포화·잡음은 모델에 포함하지 않았다. 안정성은 짧은 응답 그래프만 보고
 판단하지 않고 제어기와 시간지연까지 포함한 이산 폐루프 행렬로 검사한다.
-MATLAB에 넘길 값은 이 코드가 찾은 PID 이득과 동일한 모델·시간 설정이다.
+선택한 PID의 응답과 성능은 pid_io에서 그래프와 CSV로 저장한다.
 """
 from __future__ import annotations
 
@@ -114,7 +114,7 @@ def validate_config(config=None):
 def _delay_samples(c):
     # m=floor(L/dt+0.5)로 반올림한다. 실제 적용 지연은 m*dt이므로,
     # 소수 샘플 지연은 근사값이며 요청한 L과 다를 수 있다.
-    # Python round()의 짝수 쪽 반올림 대신 MATLAB과 같은 규칙을 명시한다.
+    # 양수 지연을 가장 가까운 샘플 수로 반올림하며 0.5는 위로 올린다.
     return int(np.floor(c["plant"]["delay"] / c["sim"]["dt"] + 0.5))
 
 
@@ -220,8 +220,7 @@ def _rollout(c, discrete):
     cursor = 0
     reference = c["sim"]["setpoint"]
     kp, ki, kd, tf = (c["pid"][k] for k in ("kp", "ki", "kd", "tf"))
-    # 처음에는 I0=D0=0이다. 시작 순간에 미분 킥을 넣지 않는 초기화 규약으로,
-    # MATLAB 검증 코드도 같은 규약을 사용한다.
+    # 처음에는 I0=D0=0으로 두어 시작 순간의 미분 킥을 억제한다.
     integral, derivative, previous_error = 0.0, 0.0, reference
     alpha = tf / (tf + dt)
     ok = True

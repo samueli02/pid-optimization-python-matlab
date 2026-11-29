@@ -88,7 +88,7 @@ class _GainCoordinates:
 
 def _new_gp(seed):
     # 커널 형태·척도는 고정한다. fit은 관측값으로 사후 평균/공분산을 실제 학습한다.
-    # 하이퍼파라미터 재최적화는 브라우저 비용을 줄이기 위해 수행하지 않는다.
+    # 커널 하이퍼파라미터를 고정해 반복 학습의 계산량을 제한한다.
     kernel = ConstantKernel(1.0, constant_value_bounds="fixed") * Matern(
         length_scale=[0.22, 0.22, 0.22], length_scale_bounds="fixed", nu=2.5
     ) + WhiteKernel(noise_level=1e-5, noise_level_bounds="fixed")
